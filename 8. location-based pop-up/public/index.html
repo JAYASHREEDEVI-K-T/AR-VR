@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<title>Location AR (Offline)</title>
+
+<script src="aframe.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+function showShapes(position) {
+    var lat = position.coords.latitude;
+    var lon = position.coords.longitude;
+
+    document.getElementById("currentLocation").innerHTML =
+        "Lat: " + lat + "<br>Lon: " + lon;
+
+    var locations = [
+        { id:"box", lat:12.90509057, lon:77.55971556, th:0.01 },
+        { id:"cylinder", lat:12.90509057, lon:77.55971556, th:0.01 },
+        { id:"sphere", lat:12.9564672, lon:77.594624, th:0.01 }
+    ];
+
+    locations.forEach(loc => {
+        var shape = document.querySelector("#" + loc.id);
+
+        if (Math.abs(lat - loc.lat) < loc.th &&
+            Math.abs(lon - loc.lon) < loc.th) {
+            shape.setAttribute("visible", true);
+        } else {
+            shape.setAttribute("visible", false);
+        }
+    });
+}
+
+function error(e){
+    document.getElementById("currentLocation").innerHTML =
+        "Error: " + e.message;
+}
+
+if(navigator.geolocation){
+    navigator.geolocation.watchPosition(showShapes, error);
+}
+
+});
+</script>
+</head>
+
+<body>
+
+<h3 id="currentLocation">Fetching...</h3>
+
+<a-scene>
+    <a-box id="box" position="0 1 -4" color="red" visible="false"></a-box>
+
+    <a-cylinder id="cylinder" position="2 1 -4"
+        radius="0.5" height="1.5" color="blue" visible="false">
+    </a-cylinder>
+
+    <a-sphere id="sphere" position="-2 1 -4"
+        radius="0.75" color="green" visible="false">
+    </a-sphere>
+
+    <!-- offline camera -->
+    <a-camera position="0 1.6 0"></a-camera>
+</a-scene>
+
+</body>
+</html>
